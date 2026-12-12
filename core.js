@@ -3,13 +3,13 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF7_WrX0
 
 /* رابط CSV مستقل لكل زبون (اتركه فارغاً لاستخدام الرابط العام أو JSON الاحتياطي) */
 const CLIENT_CSV_URLS = {
-  cafe_atlas: "",
-  house_burger: "",
-  ak_kitchen: "",
-  papa_zain: "",
+  cafe_atlas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ8wgpwXBa3lgZII5Sndc20KFAtQk5M9iBlRDNO_SB6aqkngm7Xfy2zmnEaUylqw/pub?gid=1462003819&single=true&output=csv",
+  house_burger: "https://docs.google.com/spreadsheets/d/2PACX-1vQHAeWMgkhTPduRJMcjkC2_XMag_rwN_lmkW5yJkYOkOd9SCfYABUypiRRpo7PqQA/export?format=csv&gid=0",
+  ak_kitchen: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTu7S5OpsjpwTvxMEV1aZf58WhWx6sc6L0dElt7AQ0WBFCsIQ0M6-jkmjIaSufctA/pub?gid=1457972063&single=true&output=csv",
+  papa_zain: "https://docs.google.com/spreadsheets/d/1pG8DJqpFxUjSWO51SP03UaixdK3IgGV5JJXBPF7vkSI/export?format=csv&gid=0",
   napoli_woodfire: "",
   al_sham_grills: "",
-  sakura_sushi: "",
+  sakura_sushi: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRgyyVJJyh1TslNt-YOfwu4WP6iDPNlErlwi2Cf2Ityx3AR0Q-_E5suy1-qV5F1Qw/pub?gid=1758582182&single=true&output=csv",
   matcha_and_brew: ""
 };
 
