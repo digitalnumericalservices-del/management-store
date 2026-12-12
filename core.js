@@ -1,6 +1,3 @@
-/* الكود المشترك بين index.html و qr.html */
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF7_WrX0EoqA5abmK3LPu5q_RQEtwTaTXdNM1MkQUhaPA5D_BkyHjVXI7bVp7EilHISwTj5Cz3eqJZ/pub?gid=0&single=true&output=csv";
-
 /* رابط CSV مستقل لكل زبون (اتركه فارغاً لاستخدام الرابط العام أو JSON الاحتياطي) */
 const CLIENT_CSV_URLS = {
   cafe_atlas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ8wgpwXBa3lgZII5Sndc20KFAtQk5M9iBlRDNO_SB6aqkngm7Xfy2zmnEaUylqw/pub?gid=1462003819&single=true&output=csv",
