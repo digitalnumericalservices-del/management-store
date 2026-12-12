@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنيو الرقمي</title>
+  <style>
+    :root { --accent:#d97706; --bg:#f8fafc; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:100px; }
+    a { color:inherit; text-decoration:none; }
+    .wrap { max-width:960px; margin:0 auto; padding:16px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; font-size:.88rem; color:var(--muted); flex-wrap:wrap; }
+    .lang-bar { display:flex; gap:6px; flex-wrap:wrap; }
+    .lang-btn { border:1px solid var(--border); background:#fff; color:var(--text); padding:5px 10px; border-radius:999px; cursor:pointer; font-size:.8rem; font-weight:600; }
+    .lang-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .hero { background:#fff; border-radius:20px; padding:22px; box-shadow:0 2px 12px rgba(0,0,0,.05); border-top:6px solid var(--accent); margin-bottom:16px; }
+    .hero h1 { font-size:1.6rem; margin-bottom:6px; }
+    .hero .sub { color:var(--muted); font-size:.95rem; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .search { flex:1; min-width:200px; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:#fff; font-size:.95rem; color:var(--text); }
+    .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .cat-btn { border:1px solid var(--border); background:#fff; color:var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; font-size:.88rem; font-weight:600; }
+    .cat-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+    .card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.05); border:1px solid var(--border); display:flex; flex-direction:column; }
+    .card img { width:100%; height:175px; object-fit:cover; background:#f1f5f9; }
+    .card-body { padding:14px; display:flex; flex-direction:column; flex:1; gap:8px; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .card-title { font-size:1.05rem; font-weight:700; }
+    .price { font-weight:700; color:var(--accent); white-space:nowrap; font-size:.98rem; }
+    .desc { color:var(--muted); font-size:.88rem; line-height:1.45; flex:1; }
+    .badge-off { display:inline-block; background:#fee2e2; color:#991b1b; font-size:.78rem; font-weight:700; padding:3px 8px; border-radius:999px; width:fit-content; }
+    .qty-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+    .add-btn { width:100%; padding:10px 12px; border:none; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; font-size:.9rem; }
+    .add-btn:disabled { background:#cbd5e1; cursor:not-allowed; }
+    .stepper { display:flex; align-items:center; gap:8px; }
+    .step-btn { width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; font-weight:700; cursor:pointer; font-size:1rem; }
+    .cart-bar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); box-shadow:0 -4px 16px rgba(0,0,0,.08); z-index:40; }
+    .cart-inner { max-width:960px; margin:0 auto; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .wa-btn { background:#16a34a; color:#fff; border:none; padding:11px 18px; border-radius:12px; font-weight:700; cursor:pointer; font-size:.95rem; }
+    .wa-btn:disabled { background:#94a3b8; cursor:not-allowed; }
+    .state-box { background:#fff; border-radius:18px; padding:32px 20px; text-align:center; box-shadow:0 2px 12px rgba(0,0,0,.05); }
+    .state-box h2 { font-size:1.3rem; margin-bottom:8px; }
+    .state-box p { color:var(--muted); font-size:.95rem; line-height:1.5; }
+    .note-input { padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.88rem; min-width:190px; background:#fff; color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <span id="status-badge">المنيو الرقمي</span>
+      <div class="lang-bar" id="lang-bar">
+        <button class="lang-btn" data-lang="ar">العربية</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="fr">Français</button>
+        <button class="lang-btn" data-lang="es">Español</button>
+      </div>
+    </div>
+
+    <div id="app"></div>
+  </div>
+
+  <div class="cart-bar" id="cart-bar" hidden>
+    <div class="cart-inner">
+      <div>
+        <strong id="cart-summary">السلة: 0 صنف</strong>
+        <div style="font-size:.82rem;color:var(--muted)" id="cart-total"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="text" class="note-input" id="table-note" placeholder="رقم الطاولة أو ملاحظة" />
+        <button class="wa-btn" id="wa-order" type="button" disabled>إرسال الطلب واتساب</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const UI_TEXT = {
+      ar: {
+        dir: "rtl",
+        search: "ابحث عن صنف أو وصف...",
+        allCats: "الكل",
+        add: "أضف إلى الطلب",
+        unavailable: "غير متوفر حالياً",
+        cartCount: (n) => `السلة: ${n} صنف`,
+        total: (sum, cur) => `الإجمالي: ${sum.toFixed(2)} ${cur}`,
+        waSend: "إرسال الطلب واتساب",
+        noWa: "الطلب عبر واتساب غير مفعّل لهذا المطعم",
+        scanOnlyTitle: "يرجى مسح رمز QR الخاص بالمطعم",
+        scanOnlyDesc: "هذا الرابط يعرض قائمة مطعم واحد فقط عند مسح رمز QR الخاص به. لا تتوفر قائمة عامة بباقي المطاعم.",
+        notFoundTitle: "تعذّر العثور على المنيو المطلوب",
+        notFoundDesc: "تأكد من صحة رمز QR أو رابط المطعم ثم أعد المحاولة.",
+        notePlaceholder: "رقم الطاولة أو ملاحظة",
+        waHeader: (shop, note) => `مرحباً *${shop}*، أود تأكيد الطلب التالي:${note ? `\n📝 ملاحظة/طاولة: ${note}` : ""}`,
+        waTotal: (sum, cur) => `\n💰 *الإجمالي:* ${sum.toFixed(2)} ${cur}`
+      },
+      en: {
+        dir: "ltr",
+        search: "Search dish or description...",
+        allCats: "All",
+        add: "Add to Order",
+        unavailable: "Unavailable",
+        cartCount: (n) => `Cart: ${n} item(s)`,
+        total: (sum, cur) => `Total: ${sum.toFixed(2)} ${cur}`,
+        waSend: "Order via WhatsApp",
+        noWa: "WhatsApp ordering is not enabled for this venue",
+        scanOnlyTitle: "Please Scan the Restaurant QR Code",
+        scanOnlyDesc: "This page displays a single restaurant menu when opened via its QR code. A directory of other restaurants is not shown.",
+        notFoundTitle: "Menu Not Found",
+        notFoundDesc: "Please check the QR code or restaurant link and try again.",
+        notePlaceholder: "Table number or note",
+        waHeader: (shop, note) => `Hello *${shop}*, I would like to place this order:${note ? `\n📝 Note/Table: ${note}` : ""}`,
+        waTotal: (sum, cur) => `\n💰 *Total:* ${sum.toFixed(2)} ${cur}`
+      },
+      fr: {
+        dir: "ltr",
+        search: "Rechercher un plat ou une description...",
+        allCats: "Tout",
+        add: "Ajouter",
+        unavailable: "Indisponible",
+        cartCount: (n) => `Panier : ${n} article(s)`,
+        total: (sum, cur) => `Total : ${sum.toFixed(2)} ${cur}`,
+        waSend: "Commander sur WhatsApp",
+        noWa: "La commande WhatsApp n'est pas activée ici",
+        scanOnlyTitle: "Veuillez scanner le QR code du restaurant",
+        scanOnlyDesc: "Cette page affiche uniquement le menu du restaurant scanné. Aucune liste d'autres établissements n'est affichée.",
+        notFoundTitle: "Menu introuvable",
+        notFoundDesc: "Veuillez vérifier le QR code ou le lien du restaurant.",
+        notePlaceholder: "Numéro de table ou note",
+        waHeader: (shop, note) => `Bonjour *${shop}*, voici ma commande :${note ? `\n📝 Note/Table : ${note}` : ""}`,
+        waTotal: (sum, cur) => `\n💰 *Total :* ${sum.toFixed(2)} ${cur}`
+      },
+      es: {
+        dir: "ltr",
+        search: "Buscar plato o descripción...",
+        allCats: "Todo",
+        add: "Añadir al pedido",
+        unavailable: "No disponible",
+        cartCount: (n) => `Carrito: ${n} artículo(s)`,
+        total: (sum, cur) => `Total: ${sum.toFixed(2)} ${cur}`,
+        waSend: "Pedir por WhatsApp",
+        noWa: "Los pedidos por WhatsApp no están activos aquí",
+        scanOnlyTitle: "Escanea el código QR del restaurante",
+        scanOnlyDesc: "Esta página muestra únicamente el menú del restaurante escaneado. No se muestra un listado de otros locales.",
+        notFoundTitle: "Menú no encontrado",
+        notFoundDesc: "Comprueba el código QR o el enlace del restaurante e inténtalo de nuevo.",
+        notePlaceholder: "Número de mesa o nota",
+        waHeader: (shop, note) => `Hola *${shop}*, me gustaría hacer este pedido:${note ? `\n📝 Nota/Mesa: ${note}` : ""}`,
+        waTotal: (sum, cur) => `\n💰 *Total:* ${sum.toFixed(2)} ${cur}`
+      }
+    };
+
+    function detectInitialLang() {
+      const pLang = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+      if (UI_TEXT[pLang]) return pLang;
+      const navLang = (navigator.language || "ar").slice(0, 2).toLowerCase();
+      return UI_TEXT[navLang] ? navLang : "ar";
+    }
+
+    let currentLang = detectInitialLang();
+    let activeShop = null;
+    let selectedCategory = "__ALL__";
+    let searchQuery = "";
+    const cart = new Map(); // key -> { item, qty }
+
+    function tr(obj, field) {
+      if (!obj) return "";
+      if (currentLang && obj[`${field}_${currentLang}`]) {
+        return String(obj[`${field}_${currentLang}`]).trim();
+      }
+      return String(obj[field] || "").trim();
+    }
+
+    function isAvailable(v) {
+      if (typeof v === "boolean") return v;
+      const s = String(v ?? "TRUE").trim().toLowerCase();
+      return s !== "false" && s !== "0" && s !== "no" && s !== "غير متوفر";
+    }
+
+    function applyLangUI() {
+      const cfg = UI_TEXT[currentLang] || UI_TEXT.ar;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = cfg.dir;
+      $("table-note").placeholder = cfg.notePlaceholder;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+    }
+
+    function renderMessageState(title, desc) {
+      $("cart-bar").hidden = true;
+      const box = el("div", "state-box");
+      box.append(el("h2", "", title), el("p", "", desc));
+      $("app").replaceChildren(box);
+    }
+
+    function updateCartBar() {
+      if (!activeShop) { $("cart-bar").hidden = true; return; }
+      const cfg = UI_TEXT[currentLang] || UI_TEXT.ar;
+      const cur = tr(activeShop.meta, "currency") || "";
+      let totalQty = 0;
+      let totalSum = 0;
+      let hasUnpriced = false;
+
+      for (const { item, qty } of cart.values()) {
+        totalQty += qty;
+        const p = parsePriceNumber(item.price);
+        if (p !== null) totalSum += p * qty;
+        else hasUnpriced = true;
+      }
+
+      $("cart-bar").hidden = false;
+      $("cart-summary").textContent = cfg.cartCount(totalQty);
+      $("cart-total").textContent = totalQty > 0
+        ? (hasUnpriced ? cur : cfg.total(totalSum, cur))
+        : "";
+
+      const waPhone = cleanWhatsAppPhone(activeShop.meta.whatsapp);
+      const waBtn = $("wa-order");
+      if (!waPhone) {
+        waBtn.disabled = true;
+        waBtn.textContent = cfg.noWa;
+      } else {
+        waBtn.disabled = totalQty === 0;
+        waBtn.textContent = cfg.waSend;
+        waBtn.onclick = () => {
+          const shopTitle = tr(activeShop.meta, "shop_name") || activeShop.id;
+          const note = ($("table-note").value || "").trim();
+          const lines = [cfg.waHeader(shopTitle, note)];
+          for (const { item, qty } of cart.values()) {
+            const name = tr(item, "item_name");
+            const p = parsePriceNumber(item.price);
+            lines.push(`• ${qty}x ${name}${p !== null ? ` (${(p * qty).toFixed(2)} ${cur})` : ""}`);
+          }
+          if (totalQty > 0 && !hasUnpriced) lines.push(cfg.waTotal(totalSum, cur));
+          const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join("\n"))}`;
+          window.open(url, "_blank", "noopener,noreferrer");
+        };
+      }
+    }
+
+    function renderMenu() {
+      applyLangUI();
+      if (!activeShop) return;
+
+      const cfg = UI_TEXT[currentLang] || UI_TEXT.ar;
+      const accent = validColor(activeShop.meta.accent_color) ? activeShop.meta.accent_color : "#d97706";
+      document.documentElement.style.setProperty("--accent", accent);
+
+      const shopName = tr(activeShop.meta, "shop_name") || activeShop.id;
+      const tagline = tr(activeShop.meta, "tagline");
+      const currency = tr(activeShop.meta, "currency");
+      document.title = shopName;
+
+      const hero = el("section", "hero");
+      hero.append(el("h1", "", shopName));
+      if (tagline) hero.append(el("p", "sub", tagline));
+
+      const controls = el("div", "controls");
+      const searchInput = el("input", "search");
+      searchInput.type = "search";
+      searchInput.value = searchQuery;
+      searchInput.placeholder = cfg.search;
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderMenu();
+      });
+      controls.append(searchInput);
+
+      const catSet = new Map();
+      for (const it of activeShop.items) {
+        const rawCat = (it.category || "").trim();
+        const label = tr(it, "category") || rawCat;
+        if (rawCat && !catSet.has(rawCat)) catSet.set(rawCat, label);
+      }
+
+      const catsBar = el("div", "cats");
+      const allBtn = el("button", `cat-btn${selectedCategory === "__ALL__" ? " active" : ""}`, cfg.allCats);
+      allBtn.type = "button";
+      allBtn.onclick = () => { selectedCategory = "__ALL__"; renderMenu(); };
+      catsBar.append(allBtn);
+
+      for (const [rawCat, label] of catSet.entries()) {
+        const b = el("button", `cat-btn${selectedCategory === rawCat ? " active" : ""}`, label);
+        b.type = "button";
+        b.onclick = () => { selectedCategory = rawCat; renderMenu(); };
+        catsBar.append(b);
+      }
+
+      const qNorm = normalize(searchQuery);
+      const filtered = activeShop.items
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          const matchCat = selectedCategory === "__ALL__" || (item.category || "").trim() === selectedCategory;
+          if (!matchCat) return false;
+          if (!qNorm) return true;
+          const hay = normalize(`${tr(item, "item_name")} ${tr(item, "description")} ${tr(item, "category")}`);
+          return hay.includes(qNorm);
+        });
+
+      const grid = el("div", "grid");
+      for (const { item, idx } of filtered) {
+        const card = el("article", "card");
+        if (validImage(item.image)) {
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = tr(item, "item_name");
+          img.loading = "lazy";
+          card.append(img);
+        }
+
+        const body = el("div", "card-body");
+        const top = el("div", "card-top");
+        top.append(
+          el("h3", "card-title", tr(item, "item_name")),
+          el("span", "price", item.price ? `${item.price} ${currency}`.trim() : "")
+        );
+        body.append(top);
+
+        const descText = tr(item, "description");
+        if (descText) body.append(el("p", "desc", descText));
+
+        const avail = isAvailable(item.available);
+        if (!avail) {
+          body.append(el("span", "badge-off", cfg.unavailable));
+        }
+
+        const key = buildItemKey(item, idx);
+        const existing = cart.get(key);
+        const qtyRow = el("div", "qty-row");
+
+        if (!avail) {
+          const disBtn = el("button", "add-btn", cfg.unavailable);
+          disBtn.disabled = true;
+          qtyRow.append(disBtn);
+        } else if (!existing) {
+          const addBtn = el("button", "add-btn", cfg.add);
+          addBtn.type = "button";
+          addBtn.onclick = () => {
+            cart.set(key, { item, qty: 1 });
+            renderMenu();
+            updateCartBar();
+          };
+          qtyRow.append(addBtn);
+        } else {
+          const stepper = el("div", "stepper");
+          const minus = el("button", "step-btn", "-");
+          minus.type = "button";
+          minus.onclick = () => {
+            const nextQty = existing.qty - 1;
+            if (nextQty <= 0) cart.delete(key);
+            else existing.qty = nextQty;
+            renderMenu();
+            updateCartBar();
+          };
+          const countSpan = el("span", "", String(existing.qty));
+          countSpan.style.fontWeight = "700";
+          const plus = el("button", "step-btn", "+");
+          plus.type = "button";
+          plus.onclick = () => {
+            existing.qty += 1;
+            renderMenu();
+            updateCartBar();
+          };
+          stepper.append(minus, countSpan, plus);
+          qtyRow.append(stepper);
+        }
+
+        body.append(qtyRow);
+        card.append(body);
+        grid.append(card);
+      }
+
+      $("app").replaceChildren(hero, controls, catsBar, grid);
+      updateCartBar();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentLang = btn.dataset.lang;
+        renderMenu();
+      });
+    });
+
+    (async function init() {
+      applyLangUI();
+      const cfg = UI_TEXT[currentLang] || UI_TEXT.ar;
+      try {
+        const { records, missingId } = await loadSingleShopRecords();
+        if (missingId) {
+          renderMessageState(cfg.scanOnlyTitle, cfg.scanOnlyDesc);
+          return;
+        }
+        const shops = groupShops(records);
+        if (!shops.length) {
+          renderMessageState(cfg.notFoundTitle, cfg.notFoundDesc);
+          return;
+        }
+        activeShop = shops[0];
+        renderMenu();
+      } catch (e) {
+        console.error(e);
+        renderMessageState(cfg.notFoundTitle, cfg.notFoundDesc);
+      }
+    })();
+  </script>
+</body>
+</html>
